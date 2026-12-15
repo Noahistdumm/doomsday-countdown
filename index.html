@@ -117,6 +117,38 @@
       letter-spacing:.2em;
       text-transform:uppercase;
     }
+    .progress-block {
+      max-width:540px;
+      margin:clamp(18px,3.5vh,28px) auto 0;
+      text-align:left;
+    }
+    .progress-meta {
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:9px;
+      color:rgba(255,255,255,.58);
+      font-size:clamp(8px,1.8vw,10px);
+      font-weight:600;
+      letter-spacing:.13em;
+      text-transform:uppercase;
+    }
+    #progress-value { color:var(--green); font-variant-numeric:tabular-nums; }
+    .progress-track {
+      height:4px;
+      overflow:hidden;
+      border-radius:99px;
+      background:rgba(255,255,255,.16);
+    }
+    #progress-fill {
+      display:block;
+      width:0;
+      height:100%;
+      border-radius:inherit;
+      background:linear-gradient(90deg,#6cae3d,var(--green));
+      box-shadow:0 0 14px rgba(164,230,108,.7);
+      transition:width .45s ease-out;
+    }
     .sound-hint {
       margin-top:clamp(16px,3vh,24px);
       color:rgba(255,255,255,.54);
@@ -188,6 +220,12 @@
       <div class="unit"><span class="number" id="seconds">00</span><span class="label">Sekunden</span></div>
     </div>
     <div id="sub"></div>
+    <div class="progress-block">
+      <div class="progress-meta"><span id="phase">Meilenstein 01 · Mitternacht</span><span id="progress-value">0%</span></div>
+      <div class="progress-track" id="progress-track" role="progressbar" aria-label="Fortschritt bis zum nächsten Meilenstein" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span id="progress-fill"></span>
+      </div>
+    </div>
     <div class="sound-hint" id="sound-hint">Einmal tippen für das Uhrticken</div>
   </main>
   <div id="modal">
@@ -197,6 +235,8 @@
   <script>
     const midnight = new Date(2026, 11, 16, 0, 0, 0);
     const premiere = new Date(2026, 11, 16, 17, 0, 0);
+    const midnightStart = new Date(midnight);
+    midnightStart.setDate(midnightStart.getDate()-1);
     const ids = ["months","days","hours","minutes","seconds"];
     const videoId = "hGaXQ8L_Z28";
     let trailerShown = false;
@@ -229,6 +269,15 @@
       values.forEach((value,index) => {
         document.getElementById(ids[index]).textContent = pad(value);
       });
+    }
+
+    function renderProgress(now, start, target, label) {
+      const duration = target-start;
+      const progress = duration > 0 ? Math.round(Math.max(0,Math.min(1,(now-start)/duration))*100) : 100;
+      document.getElementById("phase").textContent = label;
+      document.getElementById("progress-value").textContent = progress+"%";
+      document.getElementById("progress-fill").style.width = progress+"%";
+      document.getElementById("progress-track").setAttribute("aria-valuenow",String(progress));
     }
 
     function playClockTick() {
@@ -284,7 +333,8 @@
       if (now < midnight) {
         document.getElementById("heading").textContent = "Doomsday kommt";
         render(parts(now, midnight));
-        document.getElementById("sub").textContent = "";
+        document.getElementById("sub").textContent = "Mitternacht · 16. Dezember";
+        renderProgress(now, midnightStart, midnight, "Meilenstein 01 · Mitternacht");
       } else if (now < premiere) {
         if (!trailerShown) {
           trailerShown = true;
@@ -292,11 +342,13 @@
         }
         document.getElementById("heading").textContent = "Zeit bis euer Film startet";
         render(parts(now, premiere));
-        document.getElementById("sub").textContent = "Heute, 17:00 Uhr";
+        document.getElementById("sub").textContent = "Heute · Filmstart 17:00 Uhr";
+        renderProgress(now, midnight, premiere, "Meilenstein 02 · Filmstart");
       } else {
         document.getElementById("heading").textContent = "Euer Film startet jetzt";
         render([0,0,0,0,0]);
         document.getElementById("sub").textContent = "Viel Spaß im Kino";
+        renderProgress(now, midnight, premiere, "Meilenstein erreicht · Filmstart");
       }
     }
 
