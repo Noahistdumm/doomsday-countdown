@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
   <style>
-    :root { --green:#8ecb55; --white:#fff; }
+    :root { --green:#a4e66c; --white:#fff; }
     * { box-sizing:border-box; }
     html, body { height:100%; margin:0; }
     body {
@@ -26,57 +26,106 @@
       position:fixed;
       inset:0;
       background:
-        radial-gradient(ellipse at 50% 34%, transparent 0 11%, rgba(0,0,0,.28) 28%, rgba(0,0,0,.82) 74%),
-        linear-gradient(180deg, transparent 35%, rgba(0,0,0,.72) 76%);
+        radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.12), rgba(0,0,0,.72) 78%),
+        linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.38));
     }
     .countdown {
       position:absolute;
       z-index:2;
       left:50%;
-      bottom:max(8vh, calc(env(safe-area-inset-bottom) + 28px));
-      width:min(94vw,820px);
-      transform:translateX(-50%);
+      top:50%;
+      width:min(94vw,880px);
+      padding:clamp(22px,5vw,48px);
+      transform:translate(-50%,-50%);
       text-align:center;
       text-shadow:0 2px 16px #000, 0 0 30px #000;
+      border:1px solid rgba(164,230,108,.4);
+      border-radius:clamp(16px,3vw,26px);
+      background:linear-gradient(145deg,rgba(5,13,7,.82),rgba(4,8,6,.68));
+      box-shadow:0 22px 90px rgba(0,0,0,.6),0 0 42px rgba(142,203,85,.12),inset 0 1px rgba(255,255,255,.09);
+      -webkit-backdrop-filter:blur(8px);
+      backdrop-filter:blur(8px);
+    }
+    .eyebrow {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      margin-bottom:clamp(18px,4vh,30px);
+      color:var(--green);
+      font-size:clamp(9px,2vw,12px);
+      font-weight:700;
+      letter-spacing:.24em;
+      text-transform:uppercase;
+    }
+    .status-dot {
+      width:7px;
+      height:7px;
+      border-radius:50%;
+      background:var(--green);
+      box-shadow:0 0 12px var(--green);
+      animation:pulse 1.8s ease-in-out infinite;
     }
     h1 {
-      margin:0 0 clamp(14px,3vh,24px);
-      font-size:clamp(18px,5vw,38px);
-      letter-spacing:.08em;
+      margin:0 0 clamp(24px,5vh,38px);
+      font-size:clamp(20px,5.6vw,44px);
+      line-height:1.15;
+      letter-spacing:.045em;
       text-transform:uppercase;
     }
     .grid {
       display:grid;
-      grid-template-columns:repeat(9, auto);
-      justify-content:center;
-      align-items:end;
+      grid-template-columns:repeat(5,minmax(0,1fr));
+      gap:clamp(6px,1.6vw,14px);
+    }
+    .unit {
+      position:relative;
+      min-width:0;
+      padding:clamp(12px,2.4vw,22px) 2px clamp(10px,2vw,16px);
+      border:1px solid rgba(255,255,255,.1);
+      border-radius:12px;
+      background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.025));
+      box-shadow:inset 0 1px rgba(255,255,255,.06);
     }
     .number {
-      min-width:1.15em;
+      display:block;
       font-family:Jost, "Century Gothic", Arial, sans-serif;
-      font-size:clamp(34px,11vw,96px);
+      font-size:clamp(30px,10vw,86px);
       line-height:1;
       font-variant-numeric:tabular-nums;
+      color:#f8fff4;
+      text-shadow:0 0 22px rgba(164,230,108,.28);
     }
-    .colon {
-      font-family:Jost, Arial, sans-serif;
-      font-size:clamp(28px,9vw,80px);
-      line-height:.95;
-      opacity:.85;
+    #seconds {
+      color:var(--green);
+      animation:second-glow 1s ease-in-out infinite alternate;
     }
     .label {
-      padding:clamp(7px,1.5vw,12px) .2em 0;
-      font-size:clamp(8px,2vw,14px);
-      letter-spacing:.1em;
+      display:block;
+      margin-top:clamp(8px,1.8vw,14px);
+      color:rgba(255,255,255,.66);
+      font-size:clamp(7px,1.8vw,11px);
+      font-weight:600;
+      letter-spacing:.15em;
       text-transform:uppercase;
     }
     #sub {
-      min-height:1.5em;
-      margin-top:clamp(14px,3vh,24px);
-      font-size:clamp(12px,3vw,18px);
-      letter-spacing:.1em;
+      min-height:1.4em;
+      margin-top:clamp(20px,4vh,32px);
+      color:rgba(255,255,255,.76);
+      font-size:clamp(10px,2.4vw,14px);
+      letter-spacing:.2em;
       text-transform:uppercase;
     }
+    .sound-hint {
+      margin-top:clamp(16px,3vh,24px);
+      color:rgba(255,255,255,.54);
+      font-size:clamp(9px,2vw,11px);
+      letter-spacing:.08em;
+    }
+    .sound-hint::before { content:""; display:inline-block; width:4px; height:4px; margin:0 8px 2px 0; border-radius:50%; background:var(--green); }
+    @keyframes pulse { 50% { opacity:.45; box-shadow:0 0 4px var(--green); } }
+    @keyframes second-glow { to { text-shadow:0 0 30px rgba(164,230,108,.68); } }
     #modal {
       position:fixed;
       z-index:10;
@@ -106,24 +155,40 @@
       background:#0009;
       font-size:20px;
     }
+    @media (max-width:480px) {
+      .countdown { width:calc(100vw - 28px); padding:22px 12px; }
+      .grid { gap:5px; }
+      .unit { border-radius:9px; }
+      .eyebrow { letter-spacing:.16em; }
+    }
+    @media (max-height:520px) and (orientation:landscape) {
+      .countdown { padding:14px 28px; }
+      .eyebrow { margin-bottom:10px; }
+      h1 { margin-bottom:14px; font-size:clamp(18px,4vw,30px); }
+      .unit { padding:8px 2px; }
+      .number { font-size:clamp(28px,7vw,54px); }
+      .label { margin-top:5px; }
+      #sub { margin-top:10px; }
+      .sound-hint { display:none; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; }
+    }
   </style>
 </head>
 <body>
   <main class="countdown">
+    <div class="eyebrow"><span class="status-dot" aria-hidden="true"></span><span>Avengers · Doomsday</span></div>
     <h1 id="heading">Doomsday kommt</h1>
     <div class="grid" aria-live="off">
-      <div class="number" id="months">00</div><div class="colon">:</div>
-      <div class="number" id="days">00</div><div class="colon">:</div>
-      <div class="number" id="hours">00</div><div class="colon">:</div>
-      <div class="number" id="minutes">00</div><div class="colon">:</div>
-      <div class="number" id="seconds">00</div>
-      <div class="label">Monate</div><div></div>
-      <div class="label">Tage</div><div></div>
-      <div class="label">Stunden</div><div></div>
-      <div class="label">Minuten</div><div></div>
-      <div class="label">Sekunden</div>
+      <div class="unit"><span class="number" id="months">00</span><span class="label">Monate</span></div>
+      <div class="unit"><span class="number" id="days">00</span><span class="label">Tage</span></div>
+      <div class="unit"><span class="number" id="hours">00</span><span class="label">Stunden</span></div>
+      <div class="unit"><span class="number" id="minutes">00</span><span class="label">Minuten</span></div>
+      <div class="unit"><span class="number" id="seconds">00</span><span class="label">Sekunden</span></div>
     </div>
     <div id="sub"></div>
+    <div class="sound-hint" id="sound-hint">Einmal tippen für das Uhrticken</div>
   </main>
   <div id="modal">
     <button id="close" aria-label="Schließen">&#10005;</button>
@@ -136,6 +201,9 @@
     const videoId = "hGaXQ8L_Z28";
     let trailerShown = false;
     let trailerClosed = false;
+    let clockAudio;
+    let clockInterval;
+    let clockStarted = false;
     const pad = n => String(n).padStart(2,"0");
 
     function parts(now, target) {
@@ -160,6 +228,45 @@
     function render(values) {
       values.forEach((value,index) => {
         document.getElementById(ids[index]).textContent = pad(value);
+      });
+    }
+
+    function playClockTick() {
+      if (document.visibilityState !== "visible" || document.getElementById("modal").classList.contains("on")) return;
+      const start = clockAudio.currentTime;
+      const oscillator = clockAudio.createOscillator();
+      const gain = clockAudio.createGain();
+      oscillator.type = "square";
+      oscillator.frequency.setValueAtTime(1750, start);
+      gain.gain.setValueAtTime(.0001, start);
+      gain.gain.exponentialRampToValueAtTime(.045, start+.002);
+      gain.gain.exponentialRampToValueAtTime(.0001, start+.025);
+      oscillator.connect(gain);
+      gain.connect(clockAudio.destination);
+      oscillator.start(start);
+      oscillator.stop(start+.03);
+      oscillator.onended = () => {
+        oscillator.disconnect();
+        gain.disconnect();
+      };
+    }
+
+    function startClock() {
+      if (clockStarted) return;
+      clockStarted = true;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      const hint = document.getElementById("sound-hint");
+      if (!AudioContext) {
+        hint.textContent = "Uhrticken wird von diesem Browser nicht unterstützt";
+        return;
+      }
+      clockAudio = new AudioContext();
+      clockAudio.resume().then(() => {
+        hint.textContent = "Uhrticken aktiv";
+        playClockTick();
+        clockInterval = window.setInterval(playClockTick,1000);
+      }).catch(() => {
+        hint.textContent = "Uhrticken konnte nicht gestartet werden";
       });
     }
 
@@ -198,6 +305,8 @@
       document.getElementById("video").innerHTML = "";
       document.getElementById("modal").classList.remove("on");
     });
+    document.addEventListener("pointerdown",startClock,{once:true});
+    document.addEventListener("keydown",startClock,{once:true});
     tick();
     setInterval(tick, 250);
   </script>
