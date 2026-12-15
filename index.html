@@ -46,33 +46,6 @@
       -webkit-backdrop-filter:blur(8px);
       backdrop-filter:blur(8px);
     }
-    .eyebrow {
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      gap:10px;
-      margin-bottom:clamp(18px,4vh,30px);
-      color:var(--green);
-      font-size:clamp(9px,2vw,12px);
-      font-weight:700;
-      letter-spacing:.24em;
-      text-transform:uppercase;
-    }
-    .status-dot {
-      width:7px;
-      height:7px;
-      border-radius:50%;
-      background:var(--green);
-      box-shadow:0 0 12px var(--green);
-      animation:pulse 1.8s ease-in-out infinite;
-    }
-    h1 {
-      margin:0 0 clamp(24px,5vh,38px);
-      font-size:clamp(20px,5.6vw,44px);
-      line-height:1.15;
-      letter-spacing:.045em;
-      text-transform:uppercase;
-    }
     .grid {
       display:grid;
       grid-template-columns:repeat(5,minmax(0,1fr));
@@ -109,22 +82,6 @@
       letter-spacing:.15em;
       text-transform:uppercase;
     }
-    #sub {
-      min-height:1.4em;
-      margin-top:clamp(20px,4vh,32px);
-      color:rgba(255,255,255,.76);
-      font-size:clamp(10px,2.4vw,14px);
-      letter-spacing:.2em;
-      text-transform:uppercase;
-    }
-    .sound-hint {
-      margin-top:clamp(16px,3vh,24px);
-      color:rgba(255,255,255,.54);
-      font-size:clamp(9px,2vw,11px);
-      letter-spacing:.08em;
-    }
-    .sound-hint::before { content:""; display:inline-block; width:4px; height:4px; margin:0 8px 2px 0; border-radius:50%; background:var(--green); }
-    @keyframes pulse { 50% { opacity:.45; box-shadow:0 0 4px var(--green); } }
     @keyframes second-glow { to { text-shadow:0 0 30px rgba(164,230,108,.68); } }
     #modal {
       position:fixed;
@@ -159,17 +116,12 @@
       .countdown { width:calc(100vw - 28px); padding:22px 12px; }
       .grid { gap:5px; }
       .unit { border-radius:9px; }
-      .eyebrow { letter-spacing:.16em; }
     }
     @media (max-height:520px) and (orientation:landscape) {
       .countdown { padding:14px 28px; }
-      .eyebrow { margin-bottom:10px; }
-      h1 { margin-bottom:14px; font-size:clamp(18px,4vw,30px); }
       .unit { padding:8px 2px; }
       .number { font-size:clamp(28px,7vw,54px); }
       .label { margin-top:5px; }
-      #sub { margin-top:10px; }
-      .sound-hint { display:none; }
     }
     @media (prefers-reduced-motion:reduce) {
       *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; }
@@ -178,8 +130,6 @@
 </head>
 <body>
   <main class="countdown">
-    <div class="eyebrow"><span class="status-dot" aria-hidden="true"></span><span>Avengers · Doomsday</span></div>
-    <h1 id="heading">Doomsday kommt</h1>
     <div class="grid" aria-live="off">
       <div class="unit"><span class="number" id="months">00</span><span class="label">Monate</span></div>
       <div class="unit"><span class="number" id="days">00</span><span class="label">Tage</span></div>
@@ -187,8 +137,6 @@
       <div class="unit"><span class="number" id="minutes">00</span><span class="label">Minuten</span></div>
       <div class="unit"><span class="number" id="seconds">00</span><span class="label">Sekunden</span></div>
     </div>
-    <div id="sub"></div>
-    <div class="sound-hint" id="sound-hint">Einmal tippen für das Uhrticken</div>
   </main>
   <div id="modal">
     <button id="close" aria-label="Schließen">&#10005;</button>
@@ -255,19 +203,12 @@
       if (clockStarted) return;
       clockStarted = true;
       const AudioContext = window.AudioContext || window.webkitAudioContext;
-      const hint = document.getElementById("sound-hint");
-      if (!AudioContext) {
-        hint.textContent = "Uhrticken wird von diesem Browser nicht unterstützt";
-        return;
-      }
+      if (!AudioContext) return;
       clockAudio = new AudioContext();
       clockAudio.resume().then(() => {
-        hint.textContent = "Uhrticken aktiv";
         playClockTick();
         clockInterval = window.setInterval(playClockTick,1000);
-      }).catch(() => {
-        hint.textContent = "Uhrticken konnte nicht gestartet werden";
-      });
+      }).catch(error => console.error("Uhrticken konnte nicht gestartet werden",error));
     }
 
     function openTrailer() {
@@ -282,21 +223,15 @@
     function tick() {
       const now = new Date();
       if (now < midnight) {
-        document.getElementById("heading").textContent = "Doomsday kommt";
         render(parts(now, midnight));
-        document.getElementById("sub").textContent = "Mitternacht · 16. Dezember";
       } else if (now < premiere) {
         if (!trailerShown) {
           trailerShown = true;
           openTrailer();
         }
-        document.getElementById("heading").textContent = "Zeit bis euer Film startet";
         render(parts(now, premiere));
-        document.getElementById("sub").textContent = "Heute · Filmstart 17:00 Uhr";
       } else {
-        document.getElementById("heading").textContent = "Euer Film startet jetzt";
         render([0,0,0,0,0]);
-        document.getElementById("sub").textContent = "Viel Spaß im Kino";
       }
     }
 
