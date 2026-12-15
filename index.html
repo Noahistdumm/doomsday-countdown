@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Doomsday kommt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --green:#8ecb55; --white:#fff; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; margin:0; }
+    body {
+      overflow:hidden;
+      color:var(--white);
+      background:
+        radial-gradient(ellipse at 50% 24%, rgba(91,137,76,.28), transparent 20%),
+        linear-gradient(135deg, rgba(55,98,51,.14) 25%, transparent 25%) 0 0/34px 34px,
+        linear-gradient(315deg, rgba(55,98,51,.14) 25%, transparent 25%) 0 0/34px 34px,
+        #020402;
+      font-family:Montserrat, "Helvetica Neue", Arial, sans-serif;
+    }
+    body::before {
+      content:"";
+      position:fixed;
+      inset:0;
+      background:
+        radial-gradient(ellipse at 50% 34%, transparent 0 11%, rgba(0,0,0,.28) 28%, rgba(0,0,0,.82) 74%),
+        linear-gradient(180deg, transparent 35%, rgba(0,0,0,.72) 76%);
+    }
+    .countdown {
+      position:absolute;
+      z-index:2;
+      left:50%;
+      bottom:max(8vh, calc(env(safe-area-inset-bottom) + 28px));
+      width:min(94vw,820px);
+      transform:translateX(-50%);
+      text-align:center;
+      text-shadow:0 2px 16px #000, 0 0 30px #000;
+    }
+    h1 {
+      margin:0 0 clamp(14px,3vh,24px);
+      font-size:clamp(18px,5vw,38px);
+      letter-spacing:.08em;
+      text-transform:uppercase;
+    }
+    .grid {
+      display:grid;
+      grid-template-columns:repeat(9, auto);
+      justify-content:center;
+      align-items:end;
+    }
+    .number {
+      min-width:1.15em;
+      font-family:Jost, "Century Gothic", Arial, sans-serif;
+      font-size:clamp(34px,11vw,96px);
+      line-height:1;
+      font-variant-numeric:tabular-nums;
+    }
+    .colon {
+      font-family:Jost, Arial, sans-serif;
+      font-size:clamp(28px,9vw,80px);
+      line-height:.95;
+      opacity:.85;
+    }
+    .label {
+      padding:clamp(7px,1.5vw,12px) .2em 0;
+      font-size:clamp(8px,2vw,14px);
+      letter-spacing:.1em;
+      text-transform:uppercase;
+    }
+    #sub {
+      min-height:1.5em;
+      margin-top:clamp(14px,3vh,24px);
+      font-size:clamp(12px,3vw,18px);
+      letter-spacing:.1em;
+      text-transform:uppercase;
+    }
+    #modal {
+      position:fixed;
+      z-index:10;
+      inset:0;
+      display:none;
+      place-items:center;
+      background:rgba(0,0,0,.94);
+    }
+    #modal.on { display:grid; }
+    #video {
+      width:min(94vw, calc((100vh - 90px)*16/9));
+      aspect-ratio:16/9;
+      border:1px solid var(--green);
+      box-shadow:0 0 50px rgba(142,203,85,.32);
+      background:#000;
+    }
+    #video iframe { width:100%; height:100%; border:0; }
+    #close {
+      position:absolute;
+      top:calc(10px + env(safe-area-inset-top));
+      right:12px;
+      width:40px;
+      height:40px;
+      border:1px solid #fff6;
+      border-radius:50%;
+      color:#fff;
+      background:#0009;
+      font-size:20px;
+    }
+  </style>
+</head>
+<body>
+  <main class="countdown">
+    <h1 id="heading">Doomsday kommt</h1>
+    <div class="grid" aria-live="off">
+      <div class="number" id="months">00</div><div class="colon">:</div>
+      <div class="number" id="days">00</div><div class="colon">:</div>
+      <div class="number" id="hours">00</div><div class="colon">:</div>
+      <div class="number" id="minutes">00</div><div class="colon">:</div>
+      <div class="number" id="seconds">00</div>
+      <div class="label">Monate</div><div></div>
+      <div class="label">Tage</div><div></div>
+      <div class="label">Stunden</div><div></div>
+      <div class="label">Minuten</div><div></div>
+      <div class="label">Sekunden</div>
+    </div>
+    <div id="sub"></div>
+  </main>
+  <div id="modal">
+    <button id="close" aria-label="Schließen">&#10005;</button>
+    <div id="video"></div>
+  </div>
+  <script>
+    const midnight = new Date(2026, 11, 16, 0, 0, 0);
+    const premiere = new Date(2026, 11, 16, 17, 0, 0);
+    const ids = ["months","days","hours","minutes","seconds"];
+    const videoId = "hGaXQ8L_Z28";
+    let trailerShown = false;
+    let trailerClosed = false;
+    const pad = n => String(n).padStart(2,"0");
+
+    function parts(now, target) {
+      let months = (target.getFullYear()-now.getFullYear())*12 + target.getMonth()-now.getMonth();
+      let marker = new Date(now);
+      marker.setMonth(marker.getMonth()+months);
+      if (marker > target) {
+        months--;
+        marker = new Date(now);
+        marker.setMonth(marker.getMonth()+months);
+      }
+      const remaining = Math.max(0, Math.floor((target-marker)/1000));
+      return [
+        months,
+        Math.floor(remaining/86400),
+        Math.floor(remaining%86400/3600),
+        Math.floor(remaining%3600/60),
+        remaining%60
+      ];
+    }
+
+    function render(values) {
+      values.forEach((value,index) => {
+        document.getElementById(ids[index]).textContent = pad(value);
+      });
+    }
+
+    function openTrailer() {
+      if (trailerClosed) return;
+      document.getElementById("video").innerHTML =
+        '<iframe src="https://www.youtube.com/embed/' + videoId +
+        '?autoplay=1&mute=1&playsinline=1&rel=0" ' +
+        'allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';
+      document.getElementById("modal").classList.add("on");
+    }
+
+    function tick() {
+      const now = new Date();
+      if (now < midnight) {
+        document.getElementById("heading").textContent = "Doomsday kommt";
+        render(parts(now, midnight));
+        document.getElementById("sub").textContent = "";
+      } else if (now < premiere) {
+        if (!trailerShown) {
+          trailerShown = true;
+          openTrailer();
+        }
+        document.getElementById("heading").textContent = "Zeit bis euer Film startet";
+        render(parts(now, premiere));
+        document.getElementById("sub").textContent = "Heute, 17:00 Uhr";
+      } else {
+        document.getElementById("heading").textContent = "Euer Film startet jetzt";
+        render([0,0,0,0,0]);
+        document.getElementById("sub").textContent = "Viel Spaß im Kino";
+      }
+    }
+
+    document.getElementById("close").addEventListener("click", () => {
+      trailerClosed = true;
+      document.getElementById("video").innerHTML = "";
+      document.getElementById("modal").classList.remove("on");
+    });
+    tick();
+    setInterval(tick, 250);
+  </script>
+</body>
+</html>
